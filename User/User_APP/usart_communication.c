@@ -1,5 +1,9 @@
 #include "usart_communication.h"
 
+//========================================================================
+//================================ 陀螺仪 ================================
+//========================================================================
+
 typedef struct
 {
     uint8_t buf[10];
@@ -57,5 +61,76 @@ void get_gyro_data(uint8_t* buffer, uint8_t length)
             gyro_omega_yaw = (float)((uint16_t)buffer[3] << 8 | buffer[2]) / 32768.0f * 2000.0f;
             gyro_angle_yaw = (float)((uint16_t)buffer[8] << 8 | buffer[7]) / 32768.0f * 180.0f;
         }
+    }
+}
+
+//========================================================================
+//============================= 板间射频通信 ==============================
+//========================================================================
+
+typedef struct
+{
+    uint8_t buf[3];
+    uint8_t cnt;
+} UART10_Frame_t;
+
+static UART10_Frame_t uart10_frame = {0};
+
+// 存活检测
+volatile TickType_t last_rx_tick = 0;
+
+void Board_UART10_Parse(uint8_t* data, uint16_t len)
+{
+    for (uint16_t i = 0; i < len; i++)
+    {
+        uint8_t byte = data[i];
+
+        if (uart10_frame.cnt == 0)
+        {
+            if (byte == 0xAA)
+            {
+                uart10_frame.buf[0] = byte;
+                uart10_frame.cnt = 1;
+            }
+            continue;
+        }
+
+        uart10_frame.buf[uart10_frame.cnt++] = byte;
+
+        if (uart10_frame.cnt == 3)
+        {
+            if (uart10_frame.buf[2] == 0xBB)
+            {
+                get_board_data(uart10_frame.buf, 3);
+            }
+            uart10_frame.cnt = 0;
+        }
+
+        if (uart10_frame.cnt > 3)
+            uart10_frame.cnt = 0;
+    }
+}
+
+void get_board_data(uint8_t* buffer, uint8_t length)
+{
+    if (length != 3) return;
+    if (buffer[0] == 0xAA && buffer[2] == 0xBB)
+    {
+        test_rx = buffer[1];
+
+        // 先喂狗
+        if (osKernelGetState() == osKernelRunning)
+        {
+            // OS 已启动 调用 FreeRTOS API
+            last_rx_tick = xTaskGetTickCountFromISR();
+        }
+    }
+}
+
+void Board_Alive_PeriodElapsedCallback()
+{
+    if (last_rx_tick == 0 || xTaskGetTickCount() - last_rx_tick > pdMS_TO_TICKS(200))
+    {
+        UART_DMA_Receive_init(&huart10, buffer_receive_10, buffer_receive_length_10);
     }
 }

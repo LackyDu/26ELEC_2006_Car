@@ -90,36 +90,6 @@ void UART_DMA_Receive_init(UART_HandleTypeDef* usart, uint8_t* buffer, uint8_t l
     HAL_UART_Receive_DMA(usart, buffer, length); //打开DMA接收
 }
 
-/**
-  * @brief          串口DMA接收中断函数->放入《USER CODE BEGIN USARTX_IRQn 1》 中
-  * @param[in]      UART接口
-  * @param[in]      UART DMA接口
-  * @param[in]      缓存数组->推荐使用已定义数组
-  * @param[in]      长度  【1-128】
-  * @retval         none
-  */
-// void UART_DMA_Receive_IT(UART_HandleTypeDef *usart, DMA_HandleTypeDef *DMA, uint8_t *buffer, uint8_t length)
-// {
-//  if(__HAL_UART_GET_FLAG(usart, UART_FLAG_IDLE))
-//  {
-//      __HAL_UART_CLEAR_IDLEFLAG(usart);
-//      HAL_UART_DMAStop(usart);
-//      uint8_t real_length = length - (uint8_t)(((DMA_Stream_TypeDef *)DMA->Instance)->NDTR);
-//
-//       if(usart == &huart1) UART1_Receive_Serve(buffer, real_length);//选择解码程序
-//       // if(usart == &huart2) UART2_Receive_Serve(buffer, real_length);//选择解码程序
-//       // if(usart == &huart3) UART3_Receive_Serve(buffer, real_length);//选择解码程序
-//       // if(usart == &huart4) UART4_Receive_Serve(buffer, real_length);//选择解码程序
-//       // if(usart == &huart5) UART5_Receive_Serve(buffer, real_length);//选择解码程序
-//       // if(usart == &huart6) UART6_Receive_Serve(buffer, real_length);//选择解码程序
-//       if(usart == &huart7) UART7_Receive_Serve(buffer, real_length);//选择解码程序
-//       // if(usart == &huart8) UART8_Receive_Serve(buffer, real_length);//选择解码程序
-//       // if(usart == &huart9) UART9_Receive_Serve(buffer, real_length);//选择解码程序
-//       if(usart == &huart10) UART10_Receive_Serve(buffer, real_length);//选择解码程序
-// 	  HAL_UART_Receive_DMA(usart, buffer, length);//重新打开DMA接收
-//  }
-//}
-
 void UART_DMA_Receive_IT(UART_HandleTypeDef* usart, DMA_HandleTypeDef* DMA, uint8_t* buffer, uint8_t length)
 {
     if (usart == &huart7)
@@ -140,6 +110,25 @@ void UART_DMA_Receive_IT(UART_HandleTypeDef* usart, DMA_HandleTypeDef* DMA, uint
             if (curr_pos > 0) GYRO_UART7_Parse(&buffer_receive_7[0], curr_pos);
         }
         uart7_last_pos = curr_pos;
+    }
+    else if (usart == &huart10)
+    {
+        uint16_t curr_pos = buffer_receive_length_10 - __HAL_DMA_GET_COUNTER(usart->hdmarx);
+        __HAL_UART_CLEAR_IDLEFLAG(usart);
+        uint16_t data_len;
+
+        if (curr_pos >= uart10_last_pos)
+        {
+            data_len = curr_pos - uart10_last_pos;
+            if (data_len) Board_UART10_Parse(&buffer_receive_10[uart10_last_pos], data_len);
+        }
+        else
+        {
+            data_len = buffer_receive_length_10 - uart10_last_pos;
+            if (data_len) Board_UART10_Parse(&buffer_receive_10[uart10_last_pos], data_len);
+            if (curr_pos > 0) Board_UART10_Parse(&buffer_receive_10[0], curr_pos);
+        }
+        uart10_last_pos = curr_pos;
     }
     else
     {

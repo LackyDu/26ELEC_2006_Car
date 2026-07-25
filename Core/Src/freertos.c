@@ -120,6 +120,18 @@ const osThreadAttr_t Start_Car_Task_attributes = {
   .stack_size = sizeof(Start_YvnTai_TaskBuffer),
   .priority = (osPriority_t) osPriorityAboveNormal6,
 };
+/* Definitions for Start_Alive_Detect_Task */
+osThreadId_t Start_Alive_Detect_TaskHandle;
+uint32_t Start_Alive_Detect_TaskBuffer[ 512 ];
+osStaticThreadDef_t Start_Alive_Detect_TaskControlBlock;
+const osThreadAttr_t Start_Alive_Detect_Task_attributes = {
+  .name = "Start_Alive_Detect_Task",
+  .cb_mem = &Start_Alive_Detect_TaskControlBlock,
+  .cb_size = sizeof(Start_Alive_Detect_TaskControlBlock),
+  .stack_mem = &Start_Alive_Detect_TaskBuffer[0],
+  .stack_size = sizeof(Start_Alive_Detect_TaskBuffer),
+  .priority = (osPriority_t) osPriorityRealtime,
+};
 
 /* Private function prototypes -----------------------------------------------*/
 /* USER CODE BEGIN FunctionPrototypes */
@@ -132,6 +144,7 @@ extern void Buzzer_Task(void *argument);
 extern void Planner_Calculate_Task(void *argument);
 extern void Vofa_Control_Task(void *argument);
 extern void Car_Task(void *argument);
+extern void Alive_Detect_Task(void *argument);
 
 void MX_FREERTOS_Init(void); /* (MISRA C 2004 rule 8.1) */
 
@@ -179,6 +192,9 @@ void MX_FREERTOS_Init(void) {
 
   /* creation of Start_Car_Task */
   Start_Car_TaskHandle = osThreadNew(Car_Task, NULL, &Start_Car_Task_attributes);
+
+  /* creation of Start_Alive_Detect_Task */
+  Start_Alive_Detect_TaskHandle = osThreadNew(Alive_Detect_Task, NULL, &Start_Alive_Detect_Task_attributes);
 
   /* USER CODE BEGIN RTOS_THREADS */
   /* add threads, ... */

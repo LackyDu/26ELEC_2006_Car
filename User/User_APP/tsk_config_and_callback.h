@@ -34,6 +34,7 @@ extern "C" {
     void Planner_Calculate_Task(void *argument);
     void Vofa_Control_Task(void *argument);
     void Car_Task(void* argument);
+    void Alive_Detect_Task(void* argument);
     /*________________任务函数_______________*/
 
 #ifdef __cplusplus

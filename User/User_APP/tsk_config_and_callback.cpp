@@ -11,7 +11,6 @@
 #include "drv_tim_h7.h"
 #include "drv_delay.h"
 #include "dvc_motor_dji_h7.h"
-#include "usart_communication.h"
 #include "drv_fdcan_h7.h"
 #include "app_car.h"
 
@@ -23,6 +22,7 @@ extern "C" {
 #include "vofa_setting.h"
 #include "stdint.h"
 #include "cmsis_os.h"
+#include "usart_communication.h"
 }
 
 /* Includes end ------------------------------------------------------------------*/
@@ -35,6 +35,7 @@ volatile bool ring_flag = 0;
 
 Class_Car Car;
 float gyro_omega_yaw, gyro_angle_yaw;
+uint8_t test_rx;
 
 /**
  * @brief FDCAN1 回调函数
@@ -123,8 +124,9 @@ void Vofa_Transmit_Task(void* argument)
         tempFloat[3] = Car.Gray_Sensor.Normal_value[3];
         tempFloat[4] = Car.Left_Speed;
         tempFloat[5] = Car.Right_Speed;
+        tempFloat[6] = test_rx;
 
-        Vofa_Transmit(&huart1, 6);
+        Vofa_Transmit(&huart1, 7);
 
         vTaskDelay(20);
     }
@@ -207,6 +209,20 @@ void PID_Calculate_Task(void* argument)
     {
         Car.TIM_1ms_PeriodElapsedCallback();
         vTaskDelayUntil(&xLastWakeTime, pdMS_TO_TICKS(1));
+    }
+}
+
+/**
+ * @brief 存活检测
+ */
+void Alive_Detect_Task(void* argument)
+{
+    TickType_t xLastWakeTime = xTaskGetTickCount();
+    while (1)
+    {
+        // 板间通信
+        Board_Alive_PeriodElapsedCallback();
+        vTaskDelayUntil(&xLastWakeTime, pdMS_TO_TICKS(20));
     }
 }
 
