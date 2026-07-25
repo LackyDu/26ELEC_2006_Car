@@ -1,0 +1,50 @@
+#ifndef _APP_CAR_H
+#define _APP_CAR_H
+
+#include "dvc_motor_dji_h7.h"
+#include "dvc_motor_dm_h7.h"
+#include "drv_buzzer.h"
+#include "dvc_Grayscale_Sensor.h"
+
+// .C file:
+extern "C" {
+// 使用 C 语言链接方式
+#include "UART_DMA_h7.h"
+#include "vofa.h"
+#include "vofa_setting.h"
+#include "stdio.h"
+#include "stdint.h"
+#include "arm_math.h"
+}
+
+/**
+ * @brief 控制对象
+ *
+ */
+class Class_Car
+{
+public:
+    // 蜂鸣器
+    Class_Buzzer Buzzer;
+
+    // 底盘
+    Class_Motor_DJI_C610 Motor_L, Motor_R;
+    float Left_Speed, Right_Speed;
+    float Ave_Speed, Dif_Speed;
+
+    // 寻迹
+    Class_Grayscale_Sensor Gray_Sensor;
+    Class_PID PID_Turn;
+
+    void TIM_Task_PeriodElapsedCallback();
+    void Track_Line_Task();
+
+    void Init();
+    void Set_Target_Speed(float Ave_Target_Speed, float Dif_Target_Speed);
+    void Get_Actual_Speed();
+    void TIM_1ms_PeriodElapsedCallback();
+    void TIM_5ms_PeriodElapsedCallback();
+};
+
+
+#endif
