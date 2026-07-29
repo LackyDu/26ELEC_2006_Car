@@ -1,0 +1,73 @@
+#include "app_ball_balance.h"
+
+#include "usart_communication.h"
+
+void Class_Ball_Balance::Init()
+{
+    motor_dm.Init(&hfdcan2, 0x11, 0x01, Motor_DM_Control_Method_NORMAL_MIT, 12.5f, 10.0f, 5.0f, 10.261194f);
+    motor_dm.Set_K_P(3.0f);
+    motor_dm.Set_K_D(0.3f);
+
+    motor_dm.FDCAN_Send_Enter();
+
+    // TD规划
+    td_planner_pos.Init(500.0f, 0.03f);
+
+    // 小球速度环PID
+    PID_Speed.Init(-0.003f, 0.0f, -0.0001f, 0.0f, 0.0f, 0.2f, 0.005f, 0.1f);
+    PID_Pos.Init(0.4f, 0.0f, 0.00002f, 0.0f, 100.0f, 100.0f, 0.005f, 2.0f);
+}
+
+void Class_Ball_Balance::TIM_Camera_PeriodElapsedCallback()
+{
+    // 位置输入到TD规划器
+    static float last_vision_pos = -100.0f;
+    if (flag_vision_receive)
+    {
+        if (fabsf(raw_vision_pos - last_vision_pos) > 1.5f)
+        {
+            td_planner_pos.Set_Target(raw_vision_pos);
+            last_vision_pos = raw_vision_pos;
+        }
+    }
+}
+
+void Class_Ball_Balance::Camera_Value_Calculate()
+{
+    // 得到TD位置
+    current_ball_pos = td_planner_pos.Get_Out_Pos();
+
+    // TD速度低通滤波
+    static float last_vision_vel = -100.0f;
+    float raw_vision_vel = td_planner_pos.Get_Out_Vel();
+    const float alpha = 0.1f;
+    current_ball_vel = alpha * raw_vision_vel + (1.0f - alpha) * last_vision_vel;
+    last_vision_vel = current_ball_vel;
+}
+
+void Class_Ball_Balance::TIM_5ms_PeriodElapsedCallback()
+{
+    // 视觉数据处理
+    TIM_Camera_PeriodElapsedCallback();
+
+    // TD规划
+    td_planner_pos.TIM_TD_PeriodElapsedCallback(0.005f);
+
+    // 更新位置、速度
+    Camera_Value_Calculate();
+
+    // 速度环PID
+    PID_Speed.Set_Now(current_ball_vel);
+    PID_Speed.TIM_Calculate_PeriodElapsedCallback();
+    motor_dm.Set_Control_Angle(PID_Speed.Get_Out());
+
+    // 位置环PID
+    PID_Pos.Set_Now(current_ball_pos);
+    PID_Pos.TIM_Calculate_PeriodElapsedCallback();
+    PID_Speed.Set_Target(PID_Pos.Get_Out());
+}
+
+void Class_Ball_Balance::TIM_1ms_PeriodElapsedCallback()
+{
+    motor_dm.TIM_Send_PeriodElapsedCallback();
+}

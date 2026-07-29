@@ -63,9 +63,23 @@ void Class_Car::Get_Actual_Speed()
     Dif_Speed = Left_Speed - Right_Speed;
 }
 
+
+/**
+ * @brief 计算当前加速度
+ *
+ */
+void Class_Car::Get_Actual_Acc()
+{
+    static float Last_Speed;
+
+    Ave_Acc = (Ave_Speed - Last_Speed) / 0.005f;
+    Last_Speed = Ave_Speed;
+}
+
 void Class_Car::TIM_5ms_PeriodElapsedCallback()
 {
     Get_Actual_Speed();
+    Get_Actual_Acc();
     IR_Line_Tracking.TIM_5ms_PeriodElapsedCallback();
 }
 

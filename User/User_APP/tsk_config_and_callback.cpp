@@ -13,6 +13,7 @@
 #include "dvc_motor_dji_h7.h"
 #include "drv_fdcan_h7.h"
 #include "app_car.h"
+#include "app_ball_balance.h"
 
 // .C file:
 extern "C" {
@@ -34,8 +35,9 @@ volatile bool ring_flag = 0;
 /* 全局共享变量 ---------------------------------------------------------*/
 
 Class_Car Car;
-float gyro_omega_yaw, gyro_angle_yaw;
-uint8_t test_rx;
+Class_Ball_Balance Ball_Balance;
+float raw_vision_pos;
+uint8_t flag_vision_receive;
 
 /**
  * @brief FDCAN1 回调函数
@@ -73,6 +75,11 @@ void Device_FDCAN2_Callback(Struct_FDCAN_Rx_Buffer* FDCAN_RxMessage)
     {
         switch (FDCAN_RxMessage->Header.Identifier)
         {
+        case (0x11):
+            {
+                Ball_Balance.motor_dm.FDCAN_RxCpltCallback(FDCAN_RxMessage->Data);
+                break;
+            }
         default:
             break;
         }
@@ -106,6 +113,7 @@ void Task_Init()
 
     // 机器人战车!初始化
     Car.Init();
+    Ball_Balance.Init();
 
     init_finished = true;
     init_flag = true;
@@ -120,12 +128,12 @@ void Vofa_Transmit_Task(void* argument)
     {
         tempFloat[0] = Car.IR_Line_Tracking.Digital[0];
         tempFloat[1] = Car.IR_Line_Tracking.Digital[1];
-        tempFloat[2] = Car.IR_Line_Tracking.Digital[2];
-        tempFloat[3] = Car.IR_Line_Tracking.Digital[3];
-        tempFloat[4] = Car.IR_Line_Tracking.Digital[4];
-        tempFloat[5] = Car.Motor_L.Get_Now_Speed();
-        tempFloat[6] = Car.Motor_R.Get_Now_Speed();
-        tempFloat[7] = Car.IR_Line_Tracking.Get_LineOffset();
+        tempFloat[2] = Ball_Balance.PID_Speed.Get_Out();
+        tempFloat[3] = Ball_Balance.PID_Pos.Get_Out();
+        tempFloat[4] = raw_vision_pos;
+        tempFloat[5] = Ball_Balance.current_ball_pos;
+        tempFloat[6] = Ball_Balance.td_planner_pos.Get_Out_Vel();
+        tempFloat[7] = Ball_Balance.current_ball_vel;
 
         Vofa_Transmit(&huart1, 8);
 
@@ -140,6 +148,7 @@ void Vofa_Control_Task(void* argument)
 {
     while (1)
     {
+        Ball_Balance.PID_Pos.Set_Target(Vofa_Slider1);
         vTaskDelay(100);
     }
 }
@@ -187,6 +196,7 @@ void Planner_Calculate_Task(void* argument)
     while (1)
     {
         Car.TIM_5ms_PeriodElapsedCallback();
+        Ball_Balance.TIM_5ms_PeriodElapsedCallback();
         vTaskDelayUntil(&xLastWakeTime, pdMS_TO_TICKS(5));
     }
 }
@@ -200,6 +210,7 @@ void PID_Calculate_Task(void* argument)
     while (1)
     {
         Car.TIM_1ms_PeriodElapsedCallback();
+        Ball_Balance.TIM_1ms_PeriodElapsedCallback();
         vTaskDelayUntil(&xLastWakeTime, pdMS_TO_TICKS(1));
     }
 }

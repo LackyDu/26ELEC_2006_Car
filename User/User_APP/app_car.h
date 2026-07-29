@@ -31,6 +31,7 @@ public:
     Class_Motor_DJI_C610 Motor_L, Motor_R;
     float Left_Speed, Right_Speed;
     float Ave_Speed, Dif_Speed;
+    float Ave_Acc;
 
     // 寻迹
     Class_IR_Line_Tracking IR_Line_Tracking;
@@ -42,6 +43,7 @@ public:
     void Init();
     void Set_Target_Speed(float Ave_Target_Speed, float Dif_Target_Speed);
     void Get_Actual_Speed();
+    void Get_Actual_Acc();
     void TIM_1ms_PeriodElapsedCallback();
     void TIM_5ms_PeriodElapsedCallback();
 };

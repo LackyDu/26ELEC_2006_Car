@@ -101,13 +101,13 @@ void UART_DMA_Receive_IT(UART_HandleTypeDef* usart, DMA_HandleTypeDef* DMA, uint
         if (curr_pos >= uart7_last_pos)
         {
             data_len = curr_pos - uart7_last_pos;
-            if (data_len) GYRO_UART7_Parse(&buffer_receive_7[uart7_last_pos], data_len);
+            if (data_len) Vision_UART7_Parse(&buffer_receive_7[uart7_last_pos], data_len);
         }
         else
         {
             data_len = buffer_receive_length_7 - uart7_last_pos;
-            if (data_len) GYRO_UART7_Parse(&buffer_receive_7[uart7_last_pos], data_len);
-            if (curr_pos > 0) GYRO_UART7_Parse(&buffer_receive_7[0], curr_pos);
+            if (data_len) Vision_UART7_Parse(&buffer_receive_7[uart7_last_pos], data_len);
+            if (curr_pos > 0) Vision_UART7_Parse(&buffer_receive_7[0], curr_pos);
         }
         uart7_last_pos = curr_pos;
     }
