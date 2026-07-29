@@ -118,14 +118,14 @@ void Vofa_Transmit_Task(void* argument)
 {
     while (1)
     {
-        tempFloat[0] = Car.IR_Line_Tracking.Analog_value[0];
-        tempFloat[1] = Car.IR_Line_Tracking.Analog_value[1];
-        tempFloat[2] = Car.IR_Line_Tracking.Analog_value[2];
-        tempFloat[3] = Car.IR_Line_Tracking.Analog_value[3];
-        tempFloat[4] = Car.IR_Line_Tracking.Analog_value[4];
-        tempFloat[5] = Car.IR_Line_Tracking.Analog_value[5];
-        tempFloat[6] = Car.IR_Line_Tracking.Analog_value[6];
-        tempFloat[7] = Car.IR_Line_Tracking.Analog_value[7];
+        tempFloat[0] = Car.IR_Line_Tracking.Digital[0];
+        tempFloat[1] = Car.IR_Line_Tracking.Digital[1];
+        tempFloat[2] = Car.IR_Line_Tracking.Digital[2];
+        tempFloat[3] = Car.IR_Line_Tracking.Digital[3];
+        tempFloat[4] = Car.IR_Line_Tracking.Digital[4];
+        tempFloat[5] = Car.Motor_L.Get_Now_Speed();
+        tempFloat[6] = Car.Motor_R.Get_Now_Speed();
+        tempFloat[7] = Car.IR_Line_Tracking.Get_LineOffset();
 
         Vofa_Transmit(&huart1, 8);
 
@@ -140,15 +140,6 @@ void Vofa_Control_Task(void* argument)
 {
     while (1)
     {
-        if (VofaData[15])
-        {
-            Car.IR_Line_Tracking.Update_Calibrated_white();
-        }
-        if (VofaData[16])
-        {
-            Car.IR_Line_Tracking.Update_Calibrated_black();
-        }
-
         vTaskDelay(100);
     }
 }
@@ -233,7 +224,7 @@ void cpp_H7_HAL_TIM_PeriodElapsedCallback(TIM_HandleTypeDef* htim)
     H7_HAL_TIM_PeriodElapsedCallback(htim);
 }
 
-void cpp_Get_IR_Analog_Value(uint8_t i, uint16_t Analog_Value)
+void cpp_Get_IR_Digital_Value(uint8_t i, uint8_t Digital)
 {
-    Car.IR_Line_Tracking.Analog_value[i] = Analog_Value;
+    Car.IR_Line_Tracking.Digital[i] = Digital;
 }

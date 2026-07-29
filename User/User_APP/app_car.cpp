@@ -17,7 +17,7 @@ void Class_Car::Track_Line_Task()
     PID_Turn.Set_Target(0.0f);
     PID_Turn.Set_Now(IR_Line_Tracking.Get_LineOffset());
     PID_Turn.TIM_Calculate_PeriodElapsedCallback();
-    Set_Target_Speed(100.0f, PID_Turn.Get_Out());
+    Set_Target_Speed(35.0f, PID_Turn.Get_Out());
 }
 
 /**
@@ -31,8 +31,8 @@ void Class_Car::Init()
     Motor_R.Init(&hfdcan1, Motor_DJI_ID_0x202, Motor_DJI_Control_Method_OMEGA);
     Motor_R.PID_Omega.Init(5.0f, 0.01f, 0.005f, 0.0f, 10.0f * PI, 10.0f * PI, 0.001f, 0.01);
 
-    IR_Line_Tracking.Grayscale_Sensor_Init();
-    PID_Turn.Init(13.0f, 0.0f, 0.1f, 0.0f, 200.0f, 300.0f);
+    IR_Line_Tracking.Init();
+    PID_Turn.Init(2.5f, 0.0f, 0.01f, 0.0f, 0.0f, 300.0f);
 }
 
 /**
@@ -66,7 +66,7 @@ void Class_Car::Get_Actual_Speed()
 void Class_Car::TIM_5ms_PeriodElapsedCallback()
 {
     Get_Actual_Speed();
-    IR_Line_Tracking.TIM_PeriodElapsedCallback();
+    IR_Line_Tracking.TIM_5ms_PeriodElapsedCallback();
 }
 
 void Class_Car::TIM_1ms_PeriodElapsedCallback()

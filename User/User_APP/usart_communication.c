@@ -86,101 +86,69 @@ void IR_UART10_Parse(uint8_t* data, uint16_t len)
     {
         uint8_t byte = data[i];
 
-        // 寻找帧头
-        if (uart10_frame.cnt == 0)
+        // 寻找帧头"$D,"
+        if (byte == '$')
         {
-            if (byte == '$')
+            uart10_frame.cnt = 0;
+            uart10_frame.buf[uart10_frame.cnt++] = byte;
+            continue;
+        }
+        if (uart10_frame.cnt == 1)
+        {
+            if (byte == 'D')
             {
-                uart10_frame.buf[0] = byte;
-                uart10_frame.cnt = 1;
+                uart10_frame.buf[uart10_frame.cnt++] = byte;
+            }
+            else
+            {
+                uart10_frame.cnt = 0;
+            }
+            continue;
+        }
+        if (uart10_frame.cnt == 2)
+        {
+            if (byte == ',')
+            {
+                uart10_frame.buf[uart10_frame.cnt++] = byte;
+            }
+            else
+            {
+                uart10_frame.cnt = 0;
             }
             continue;
         }
 
-        if (uart10_frame.cnt > 0)
+        uart10_frame.buf[uart10_frame.cnt++] = byte;
+
+        // 寻找帧尾
+        if (uart10_frame.cnt == 43)
         {
-            if (uart10_frame.cnt >= sizeof(uart10_frame.buf) - 1)
-            {
-                uart10_frame.cnt = 0; // 缓存爆了 直接丢弃
-                continue;
-            }
-
-            uart10_frame.buf[uart10_frame.cnt++] = byte;
-
-            // 寻找帧尾
             if (byte == '#')
             {
-                uart10_frame.buf[uart10_frame.cnt] = '\0';
                 get_IR_data(uart10_frame.buf);
-                uart10_frame.cnt = 0;
             }
+            uart10_frame.cnt = 0;
         }
     }
 }
 
 void get_IR_data(uint8_t* buffer)
 {
-    // 校验数据类型
-    if (strncmp(buffer, "$A,", 3) != 0)
+    // 存入数组
+    for (uint8_t i = 0; i < 8; i++)
     {
-        return;
+        cpp_Get_IR_Digital_Value(i, buffer[6 + 5 * i] - '0');
     }
-
-    // 临时数组
-    uint16_t temp_values[8] = {0};
-    uint8_t is_valid_frame = 1; // 整帧合法标志位
-    const char* ptr = buffer + 3;
-
-    for (int i = 0; i < 8; i++)
+    // 喂狗
+    if (osKernelGetState() == osKernelRunning)
     {
-        // 冒号检验
-        char key[4] = {'x', (char)('1' + i), ':', '\0'};
-        ptr = strstr(ptr, key);
-        if (ptr == NULL)
-        {
-            is_valid_frame = 0;
-            break;
-        }
-
-        ptr += 3; // 跳过冒号
-
-        // 字符检验
-        if (*ptr < '0' || *ptr > '9')
-        {
-            is_valid_frame = 0;
-            break;
-        }
-
-        int raw_val = atoi(ptr);
-
-        // 范围检验
-        if (raw_val < 0 || raw_val > 4100)
-        {
-            is_valid_frame = 0;
-            break;
-        }
-
-        // 存入临时数组
-        temp_values[i] = (uint16_t)raw_val;
-    }
-    if (is_valid_frame)
-    {
-        for (int i = 0; i < 8; i++)
-        {
-            cpp_Get_IR_Analog_Value(i, 4096 - temp_values[i]);
-        }
-
-        // 喂狗
-        if (osKernelGetState() == osKernelRunning)
-        {
-            last_rx_tick = xTaskGetTickCountFromISR();
-        }
+        last_rx_tick = xTaskGetTickCountFromISR();
     }
 }
 
 void IR_Alive_PeriodElapsedCallback()
 {
-    if (last_rx_tick == 0 || xTaskGetTickCount() - last_rx_tick > pdMS_TO_TICKS(100))
+    if (last_rx_tick == 0 || xTaskGetTickCount() - last_rx_tick > pdMS_TO_TICKS(200))
     {
         UART_DMA_Receive_init(&huart10, buffer_receive_10, buffer_receive_length_10);
     }

@@ -664,12 +664,12 @@ inline float Class_Motor_DJI_C610::Get_Now_Omega()
 
 inline float Class_Motor_DJI_C610::Get_Now_Distance()
 {
-    return (Rx_Data.Now_Angle) * 6.5f;
+    return (Rx_Data.Now_Angle) * 6.5f / 2.0f;
 }
 
 inline float Class_Motor_DJI_C610::Get_Now_Speed()
 {
-    return (Rx_Data.Now_Omega) * 6.5f;
+    return (Rx_Data.Now_Omega) * 6.5f / 2.0f;
 }
 
 inline float Class_Motor_DJI_C610::Get_Now_Current()
@@ -729,7 +729,7 @@ inline void Class_Motor_DJI_C610::Set_Target_Omega(float __Target_Omega)
 
 inline void Class_Motor_DJI_C610::Set_Target_Speed(float __Target_Speed)
 {
-    Target_Omega = __Target_Speed / 6.5f;
+    Target_Omega = __Target_Speed / 6.5f * 2.0f;
 }
 
 inline void Class_Motor_DJI_C610::Set_Target_Current(float __Target_Current)

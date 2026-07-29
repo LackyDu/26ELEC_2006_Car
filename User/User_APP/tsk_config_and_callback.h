@@ -25,7 +25,7 @@ extern "C" {
 
     /*________________C++接口函数_______________*/
     void cpp_H7_HAL_TIM_PeriodElapsedCallback(TIM_HandleTypeDef *htim);
-    void cpp_Get_IR_Analog_Value(uint8_t i, uint16_t Analog_Value);
+    void cpp_Get_IR_Digital_Value(uint8_t i, uint8_t Digital);
     /*________________C++接口函数_______________*/
 
     /*________________任务函数_______________*/
