@@ -1,35 +1,4 @@
-#include "dvc_Grayscale_Sensor.h"
-
-/* 函数功能：获取单次ADC采样值 */
-uint16_t Class_Grayscale_Sensor::Get_ADCValue()
-{
-    HAL_ADC_Start(&hadc1); //先开启ADC
-    HAL_ADC_PollForConversion(&hadc1, 1);
-    HAL_ADC_Stop(&hadc1);
-    return HAL_ADC_GetValue(&hadc1);
-}
-
-/* 函数功能：采集8个通道的模拟值并进行均值滤波 */
-void Class_Grayscale_Sensor::Get_Analog_value()
-{
-    uint8_t i, j;
-    uint32_t Anolag = 0;
-
-    // 遍历8个传感器通道（3位地址线组合）
-    for (i = 0; i < 8; i++)
-    {
-        // 通过地址线组合切换传感器通道（注意取反逻辑）
-        Switch_Address_0(!(i&0x01)); // 地址线0，对应bit0
-        Switch_Address_1(!(i&0x02)); // 地址线1，对应bit1
-        Switch_Address_2(!(i&0x04)); // 地址线2，对应bit2
-
-        //延时等待地址线稳定
-        system_delay_us(5);
-
-        if (!Direction)Analog_value[i] = Get_ADCValue();
-        else Analog_value[7 - i] = Get_ADCValue();
-    }
-}
+#include "dvc_IR_Line_Tracking.h"
 
 /* 函数功能：将模拟值转换为数字信号（二值化处理）
    参数说明：
@@ -37,7 +6,7 @@ void Class_Grayscale_Sensor::Get_Analog_value()
    Gray_white - 白色阈值数组
    Gray_black - 黑色阈值数组
    Digital - 输出的数字信号（按位表示） */
-void Class_Grayscale_Sensor::convertAnalogToDigital()
+void Class_IR_Line_Tracking::convertAnalogToDigital()
 {
     for (uint8_t i = 0; i < 8; i++)
     {
@@ -58,7 +27,7 @@ void Class_Grayscale_Sensor::convertAnalogToDigital()
    adc_value - 原始ADC值数组
    Normal_factor - 归一化系数数组
    Calibrated_black - 校准黑值数组 */
-void Class_Grayscale_Sensor::normalizeAnalogValues()
+void Class_IR_Line_Tracking::normalizeAnalogValues()
 {
     for (uint8_t i = 0; i < 8; i++)
     {
@@ -84,10 +53,12 @@ void Class_Grayscale_Sensor::normalizeAnalogValues()
    参数说明：
    Calibrated_white - 校准白值数组
    Calibrated_black - 校准黑值数组 */
-void Class_Grayscale_Sensor::Grayscale_Sensor_Init()
+void Class_IR_Line_Tracking::Grayscale_Sensor_Init()
 {
     float Normal_Diff[8];
     unsigned short temp;
+    uint8_t buffer[8] = "$0,1,0#";
+    HAL_UART_Transmit(&huart10, buffer, 8, 0xff);
 
     for (uint8_t i = 0; i < 8; i++)
     {
@@ -118,15 +89,14 @@ void Class_Grayscale_Sensor::Grayscale_Sensor_Init()
 }
 
 /* 函数功能：传感器主任务 */
-void Class_Grayscale_Sensor::TIM_PeriodElapsedCallback()
+void Class_IR_Line_Tracking::TIM_PeriodElapsedCallback()
 {
-    Get_Analog_value(); // 采集数据
     convertAnalogToDigital(); // 二值化处理
     normalizeAnalogValues(); // 归一化处理
     Calculate_LineOffset(); // 计算最终归一化值
 }
 
-void Class_Grayscale_Sensor::Calculate_LineOffset()
+void Class_IR_Line_Tracking::Calculate_LineOffset()
 {
     float weighted_sum = 0; // 加权和
     float original_sum = 0; // 原始数据和
@@ -155,7 +125,7 @@ void Class_Grayscale_Sensor::Calculate_LineOffset()
     }
 }
 
-void Class_Grayscale_Sensor::Update_Calibrated_white()
+void Class_IR_Line_Tracking::Update_Calibrated_white()
 {
     for (uint8_t i = 0; i < 8; i++)
     {
@@ -164,7 +134,7 @@ void Class_Grayscale_Sensor::Update_Calibrated_white()
     Grayscale_Sensor_Init();
 }
 
-void Class_Grayscale_Sensor::Update_Calibrated_black()
+void Class_IR_Line_Tracking::Update_Calibrated_black()
 {
     for (uint8_t i = 0; i < 8; i++)
     {

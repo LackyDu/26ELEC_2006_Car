@@ -34,6 +34,7 @@ void GYRO_UART7_Parse(uint8_t* data, uint16_t len)
                 uart7_frame.buf[5] = byte;
                 uart7_frame.cnt = 6;
             }
+            else uart7_frame.cnt = 0;
             continue;
         }
 
@@ -70,7 +71,7 @@ void get_gyro_data(uint8_t* buffer, uint8_t length)
 
 typedef struct
 {
-    uint8_t buf[3];
+    uint8_t buf[100];
     uint8_t cnt;
 } UART10_Frame_t;
 
@@ -79,15 +80,16 @@ static UART10_Frame_t uart10_frame = {0};
 // 存活检测
 volatile TickType_t last_rx_tick = 0;
 
-void Board_UART10_Parse(uint8_t* data, uint16_t len)
+void IR_UART10_Parse(uint8_t* data, uint16_t len)
 {
     for (uint16_t i = 0; i < len; i++)
     {
         uint8_t byte = data[i];
 
+        // 寻找帧头
         if (uart10_frame.cnt == 0)
         {
-            if (byte == 0xAA)
+            if (byte == '$')
             {
                 uart10_frame.buf[0] = byte;
                 uart10_frame.cnt = 1;
@@ -95,41 +97,90 @@ void Board_UART10_Parse(uint8_t* data, uint16_t len)
             continue;
         }
 
-        uart10_frame.buf[uart10_frame.cnt++] = byte;
-
-        if (uart10_frame.cnt == 3)
+        if (uart10_frame.cnt > 0)
         {
-            if (uart10_frame.buf[2] == 0xBB)
+            if (uart10_frame.cnt >= sizeof(uart10_frame.buf) - 1)
             {
-                get_board_data(uart10_frame.buf, 3);
+                uart10_frame.cnt = 0; // 缓存爆了 直接丢弃
+                continue;
             }
-            uart10_frame.cnt = 0;
-        }
 
-        if (uart10_frame.cnt > 3)
-            uart10_frame.cnt = 0;
+            uart10_frame.buf[uart10_frame.cnt++] = byte;
+
+            // 寻找帧尾
+            if (byte == '#')
+            {
+                uart10_frame.buf[uart10_frame.cnt] = '\0';
+                get_IR_data(uart10_frame.buf);
+                uart10_frame.cnt = 0;
+            }
+        }
     }
 }
 
-void get_board_data(uint8_t* buffer, uint8_t length)
+void get_IR_data(uint8_t* buffer)
 {
-    if (length != 3) return;
-    if (buffer[0] == 0xAA && buffer[2] == 0xBB)
+    // 校验数据类型
+    if (strncmp(buffer, "$A,", 3) != 0)
     {
-        test_rx = buffer[1];
+        return;
+    }
 
-        // 先喂狗
+    // 临时数组
+    uint16_t temp_values[8] = {0};
+    uint8_t is_valid_frame = 1; // 整帧合法标志位
+    const char* ptr = buffer + 3;
+
+    for (int i = 0; i < 8; i++)
+    {
+        // 冒号检验
+        char key[4] = {'x', (char)('1' + i), ':', '\0'};
+        ptr = strstr(ptr, key);
+        if (ptr == NULL)
+        {
+            is_valid_frame = 0;
+            break;
+        }
+
+        ptr += 3; // 跳过冒号
+
+        // 字符检验
+        if (*ptr < '0' || *ptr > '9')
+        {
+            is_valid_frame = 0;
+            break;
+        }
+
+        int raw_val = atoi(ptr);
+
+        // 范围检验
+        if (raw_val < 0 || raw_val > 4100)
+        {
+            is_valid_frame = 0;
+            break;
+        }
+
+        // 存入临时数组
+        temp_values[i] = (uint16_t)raw_val;
+    }
+    if (is_valid_frame)
+    {
+        for (int i = 0; i < 8; i++)
+        {
+            cpp_Get_IR_Analog_Value(i, 4096 - temp_values[i]);
+        }
+
+        // 喂狗
         if (osKernelGetState() == osKernelRunning)
         {
-            // OS 已启动 调用 FreeRTOS API
             last_rx_tick = xTaskGetTickCountFromISR();
         }
     }
 }
 
-void Board_Alive_PeriodElapsedCallback()
+void IR_Alive_PeriodElapsedCallback()
 {
-    if (last_rx_tick == 0 || xTaskGetTickCount() - last_rx_tick > pdMS_TO_TICKS(200))
+    if (last_rx_tick == 0 || xTaskGetTickCount() - last_rx_tick > pdMS_TO_TICKS(100))
     {
         UART_DMA_Receive_init(&huart10, buffer_receive_10, buffer_receive_length_10);
     }

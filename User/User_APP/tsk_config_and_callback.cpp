@@ -118,15 +118,16 @@ void Vofa_Transmit_Task(void* argument)
 {
     while (1)
     {
-        tempFloat[0] = Car.Gray_Sensor.Normal_value[0];
-        tempFloat[1] = Car.Gray_Sensor.Normal_value[1];
-        tempFloat[2] = Car.Gray_Sensor.Normal_value[2];
-        tempFloat[3] = Car.Gray_Sensor.Normal_value[3];
-        tempFloat[4] = Car.Left_Speed;
-        tempFloat[5] = Car.Right_Speed;
-        tempFloat[6] = test_rx;
+        tempFloat[0] = Car.IR_Line_Tracking.Analog_value[0];
+        tempFloat[1] = Car.IR_Line_Tracking.Analog_value[1];
+        tempFloat[2] = Car.IR_Line_Tracking.Analog_value[2];
+        tempFloat[3] = Car.IR_Line_Tracking.Analog_value[3];
+        tempFloat[4] = Car.IR_Line_Tracking.Analog_value[4];
+        tempFloat[5] = Car.IR_Line_Tracking.Analog_value[5];
+        tempFloat[6] = Car.IR_Line_Tracking.Analog_value[6];
+        tempFloat[7] = Car.IR_Line_Tracking.Analog_value[7];
 
-        Vofa_Transmit(&huart1, 7);
+        Vofa_Transmit(&huart1, 8);
 
         vTaskDelay(20);
     }
@@ -141,11 +142,11 @@ void Vofa_Control_Task(void* argument)
     {
         if (VofaData[15])
         {
-            Car.Gray_Sensor.Update_Calibrated_white();
+            Car.IR_Line_Tracking.Update_Calibrated_white();
         }
         if (VofaData[16])
         {
-            Car.Gray_Sensor.Update_Calibrated_black();
+            Car.IR_Line_Tracking.Update_Calibrated_black();
         }
 
         vTaskDelay(100);
@@ -220,8 +221,8 @@ void Alive_Detect_Task(void* argument)
     TickType_t xLastWakeTime = xTaskGetTickCount();
     while (1)
     {
-        // 板间通信
-        Board_Alive_PeriodElapsedCallback();
+        // 红外寻迹
+        IR_Alive_PeriodElapsedCallback();
         vTaskDelayUntil(&xLastWakeTime, pdMS_TO_TICKS(20));
     }
 }
@@ -230,4 +231,9 @@ void Alive_Detect_Task(void* argument)
 void cpp_H7_HAL_TIM_PeriodElapsedCallback(TIM_HandleTypeDef* htim)
 {
     H7_HAL_TIM_PeriodElapsedCallback(htim);
+}
+
+void cpp_Get_IR_Analog_Value(uint8_t i, uint16_t Analog_Value)
+{
+    Car.IR_Line_Tracking.Analog_value[i] = Analog_Value;
 }

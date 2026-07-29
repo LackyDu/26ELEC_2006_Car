@@ -120,13 +120,13 @@ void UART_DMA_Receive_IT(UART_HandleTypeDef* usart, DMA_HandleTypeDef* DMA, uint
         if (curr_pos >= uart10_last_pos)
         {
             data_len = curr_pos - uart10_last_pos;
-            if (data_len) Board_UART10_Parse(&buffer_receive_10[uart10_last_pos], data_len);
+            if (data_len) IR_UART10_Parse(&buffer_receive_10[uart10_last_pos], data_len);
         }
         else
         {
             data_len = buffer_receive_length_10 - uart10_last_pos;
-            if (data_len) Board_UART10_Parse(&buffer_receive_10[uart10_last_pos], data_len);
-            if (curr_pos > 0) Board_UART10_Parse(&buffer_receive_10[0], curr_pos);
+            if (data_len) IR_UART10_Parse(&buffer_receive_10[uart10_last_pos], data_len);
+            if (curr_pos > 0) IR_UART10_Parse(&buffer_receive_10[0], curr_pos);
         }
         uart10_last_pos = curr_pos;
     }

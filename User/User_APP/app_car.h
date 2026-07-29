@@ -4,7 +4,7 @@
 #include "dvc_motor_dji_h7.h"
 #include "dvc_motor_dm_h7.h"
 #include "drv_buzzer.h"
-#include "dvc_Grayscale_Sensor.h"
+#include "dvc_IR_Line_Tracking.h"
 
 // .C file:
 extern "C" {
@@ -33,7 +33,7 @@ public:
     float Ave_Speed, Dif_Speed;
 
     // 寻迹
-    Class_Grayscale_Sensor Gray_Sensor;
+    Class_IR_Line_Tracking IR_Line_Tracking;
     Class_PID PID_Turn;
 
     void TIM_Task_PeriodElapsedCallback();
