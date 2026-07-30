@@ -126,8 +126,8 @@ void Vofa_Transmit_Task(void* argument)
 {
     while (1)
     {
-        tempFloat[0] = Car.IR_Line_Tracking.Digital[0];
-        tempFloat[1] = Car.IR_Line_Tracking.Digital[1];
+        tempFloat[0] = Car.Ave_Acc;
+        tempFloat[1] = Ball_Balance.PID_Pos.Target;
         tempFloat[2] = Ball_Balance.PID_Speed.Get_Out();
         tempFloat[3] = Ball_Balance.PID_Pos.Get_Out();
         tempFloat[4] = raw_vision_pos;
@@ -135,7 +135,7 @@ void Vofa_Transmit_Task(void* argument)
         tempFloat[6] = Ball_Balance.td_planner_pos.Get_Out_Vel();
         tempFloat[7] = Ball_Balance.current_ball_vel;
 
-        Vofa_Transmit(&huart1, 8);
+        Vofa_Transmit(&huart1, 9);
 
         vTaskDelay(20);
     }
@@ -148,7 +148,7 @@ void Vofa_Control_Task(void* argument)
 {
     while (1)
     {
-        Ball_Balance.PID_Pos.Set_Target(Vofa_Slider1);
+        Ball_Balance.target_ball_pos = Vofa_Slider1;
         vTaskDelay(100);
     }
 }
@@ -162,6 +162,7 @@ void Car_Task(void* argument)
     while (1)
     {
         Car.TIM_Task_PeriodElapsedCallback();
+        Ball_Balance.TIM_Task_PeriodElapsedCallback();
         vTaskDelayUntil(&xLastWakeTime, pdMS_TO_TICKS(5));
     }
 }

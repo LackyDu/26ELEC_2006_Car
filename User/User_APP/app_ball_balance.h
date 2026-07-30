@@ -3,6 +3,14 @@
 
 #include "dvc_motor_dm_h7.h"
 #include "alg_TD.h"
+#include "usart_communication.h"
+
+enum PID_Mode
+{
+    START_MODE,
+    FAST_MODE,
+    SLOW_MODE,
+};
 
 class Class_Ball_Balance
 {
@@ -12,8 +20,12 @@ public:
     Class_PID PID_Speed;
     Class_PID PID_Pos;
     float current_ball_pos, current_ball_vel;
+    float target_ball_pos, last_target_ball_pos;
+
+    void TIM_Task_PeriodElapsedCallback();
 
     void Init();
+    void Set_PID_Mode(PID_Mode PID_Mode);
     void Camera_Value_Calculate();
     void TIM_Camera_PeriodElapsedCallback();
     void TIM_5ms_PeriodElapsedCallback();
