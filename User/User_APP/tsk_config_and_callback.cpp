@@ -126,7 +126,7 @@ void Vofa_Transmit_Task(void* argument)
 {
     while (1)
     {
-        tempFloat[0] = Car.Ave_Speed;
+        tempFloat[0] = Car.td_planner.Get_Out_Acc();
         tempFloat[1] = (Car.Motor_L.Get_Now_Distance() + Car.Motor_R.Get_Now_Distance()) / 2.0f;
         tempFloat[2] = Ball_Balance.PID_Speed.Get_Out();
         tempFloat[3] = Ball_Balance.PID_Pos.Get_Out();

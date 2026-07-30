@@ -3,7 +3,10 @@
 
 #include "dvc_motor_dm_h7.h"
 #include "alg_TD.h"
+#include "app_car.h"
 #include "usart_communication.h"
+
+extern Class_Car Car;
 
 enum PID_Mode
 {

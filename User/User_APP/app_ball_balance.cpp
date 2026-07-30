@@ -47,7 +47,7 @@ void Class_Ball_Balance::Set_PID_Mode(PID_Mode PID_Mode)
     case BALANCE_MODE:
         {
             PID_Speed.Init(-0.003f, 0.0f, -0.0001f, 0.0f, 0.0f, 0.2f, 0.005f, 5.0f);
-            PID_Pos.Init(2.0f, 0.6f, 0.03f, 0.0f, 50.0f, 120.0f, 0.005f, 0.0f);
+            PID_Pos.Init(1.4f, 0.4f, 0.05f, 0.0f, 50.0f, 120.0f, 0.005f, 0.0f);
             break;
         }
     }
@@ -99,7 +99,10 @@ void Class_Ball_Balance::TIM_5ms_PeriodElapsedCallback()
     // 速度环PID
     PID_Speed.Set_Now(current_ball_vel);
     PID_Speed.TIM_Calculate_PeriodElapsedCallback();
-    motor_dm.Set_Control_Angle(PID_Speed.Get_Out());
+
+    // 底盘加速度补偿
+    float chassis_acc = Car.td_planner.Get_Out_Vel();
+    motor_dm.Set_Control_Angle(PID_Speed.Get_Out() + 0.007f * chassis_acc);
 }
 
 void Class_Ball_Balance::TIM_1ms_PeriodElapsedCallback()
