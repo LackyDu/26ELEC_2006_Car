@@ -41,13 +41,13 @@ void Class_Ball_Balance::Set_PID_Mode(PID_Mode PID_Mode)
     case START_MODE:
         {
             PID_Speed.Init(-0.003f, 0.0f, -0.0001f, 0.0f, 0.0f, 0.4f, 0.005f, 5.0f);
-            PID_Pos.Init(2.0f, 0.0f, 0.03f, 0.0f, 100.0f, 100.0f, 0.005f, 0.0f);
+            PID_Pos.Init(3.0f, 0.0f, 0.03f, 0.0f, 100.0f, 100.0f, 0.005f, 0.0f);
             break;
         }
     case BALANCE_MODE:
         {
             PID_Speed.Init(-0.003f, 0.0f, -0.0001f, 0.0f, 0.0f, 0.2f, 0.005f, 5.0f);
-            PID_Pos.Init(1.2f, 0.2f, 0.03f, 0.0f, 50.0f, 120.0f, 0.005f, 0.0f);
+            PID_Pos.Init(2.0f, 0.6f, 0.03f, 0.0f, 50.0f, 120.0f, 0.005f, 0.0f);
             break;
         }
     }
