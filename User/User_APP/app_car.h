@@ -5,6 +5,7 @@
 #include "dvc_motor_dm_h7.h"
 #include "drv_buzzer.h"
 #include "dvc_IR_Line_Tracking.h"
+#include "alg_TD.h"
 
 // .C file:
 extern "C" {
@@ -29,6 +30,7 @@ public:
 
     // 底盘
     Class_Motor_DJI_C610 Motor_L, Motor_R;
+    Class_TD td_planner;
     float Left_Speed, Right_Speed;
     float Ave_Speed, Dif_Speed;
     float Ave_Acc;

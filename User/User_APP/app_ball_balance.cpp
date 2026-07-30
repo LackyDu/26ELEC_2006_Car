@@ -17,18 +17,13 @@ void Class_Ball_Balance::TIM_Task_PeriodElapsedCallback()
     }
 
     static uint16_t slow_tick;
-    if (Math_Abs(target_ball_pos - current_ball_pos) < 100.0f)
+    if (Math_Abs(target_ball_pos - current_ball_pos) < 50.0f)
     {
         slow_tick++;
-        if (slow_tick * 0.005f > 1.5f)
+        if (slow_tick * 0.005f > 0.8f)
         {
             Set_PID_Mode(SLOW_MODE);
         }
-    }
-    else
-    {
-        Set_PID_Mode(FAST_MODE);
-        slow_tick = 0;
     }
 }
 
@@ -55,20 +50,20 @@ void Class_Ball_Balance::Set_PID_Mode(PID_Mode PID_Mode)
     {
     case START_MODE:
         {
-            PID_Speed.Init(-0.003f, 0.0f, -0.0001f, 0.0f, 0.0f, 0.3f, 0.005f, 5.0f);
-            PID_Pos.Init(1.2f, 0.0f, 0.00005f, 0.0f, 100.0f, 100.0f, 0.005f, 0.0f);
+            PID_Speed.Init(-0.003f, 0.0f, -0.0001f, 0.0f, 0.0f, 0.4f, 0.005f, 5.0f);
+            PID_Pos.Init(1.8f, 0.0f, 0.01f, 0.0f, 100.0f, 100.0f, 0.005f, 0.0f);
             break;
         }
     case FAST_MODE:
         {
-            PID_Speed.Init(-0.003f, 0.0f, -0.0001f, 0.0f, 0.0f, 0.2f, 0.005f, 5.0f);
-            PID_Pos.Init(0.4f, 0.0f, 0.00002f, 0.0f, 100.0f, 100.0f, 0.005f, 0.0f);
+            PID_Speed.Init(-0.003f, 0.0f, -0.0001f, 0.0f, 0.0f, 0.3f, 0.005f, 5.0f);
+            PID_Pos.Init(1.0f, 0.0f, 0.005f, 0.0f, 100.0f, 100.0f, 0.005f, 0.0f);
             break;
         }
     case SLOW_MODE:
         {
-            PID_Speed.Init(-0.003f, 0.0f, -0.0001f, 0.0f, 0.0f, 0.3f, 0.005f, 5.0f);
-            PID_Pos.Init(1.2f, 1.0f, 0.00005f, 0.0f, 100.0f, 150.0f, 0.005f, 0.0f);
+            PID_Speed.Init(-0.003f, 0.0f, -0.0001f, 0.0f, 0.0f, 0.2f, 0.005f, 5.0f);
+            PID_Pos.Init(1.2f, 0.05f, 0.01f, 0.0f, 30.0f, 120.0f, 0.005f, 0.0f);
             break;
         }
     }

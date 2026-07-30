@@ -110,14 +110,14 @@ const osThreadAttr_t Start_Vofa_Control_Task_attributes = {
 };
 /* Definitions for Start_Car_Task */
 osThreadId_t Start_Car_TaskHandle;
-uint32_t Start_YvnTai_TaskBuffer[ 2048 ];
-osStaticThreadDef_t Start_YvnTai_TaskControlBlock;
+uint32_t Start_CarBuffer[ 2048 ];
+osStaticThreadDef_t Start_CarControlBlock;
 const osThreadAttr_t Start_Car_Task_attributes = {
   .name = "Start_Car_Task",
-  .cb_mem = &Start_YvnTai_TaskControlBlock,
-  .cb_size = sizeof(Start_YvnTai_TaskControlBlock),
-  .stack_mem = &Start_YvnTai_TaskBuffer[0],
-  .stack_size = sizeof(Start_YvnTai_TaskBuffer),
+  .cb_mem = &Start_CarControlBlock,
+  .cb_size = sizeof(Start_CarControlBlock),
+  .stack_mem = &Start_CarBuffer[0],
+  .stack_size = sizeof(Start_CarBuffer),
   .priority = (osPriority_t) osPriorityAboveNormal6,
 };
 /* Definitions for Start_Alive_Detect_Task */
@@ -132,6 +132,18 @@ const osThreadAttr_t Start_Alive_Detect_Task_attributes = {
   .stack_size = sizeof(Start_Alive_Detect_TaskBuffer),
   .priority = (osPriority_t) osPriorityRealtime,
 };
+/* Definitions for Start_Ball_Balance_Task */
+osThreadId_t Start_Ball_Balance_TaskHandle;
+uint32_t Start_Ball_Balance_TaskBuffer[ 2048 ];
+osStaticThreadDef_t Start_Ball_Balance_TaskControlBlock;
+const osThreadAttr_t Start_Ball_Balance_Task_attributes = {
+  .name = "Start_Ball_Balance_Task",
+  .cb_mem = &Start_Ball_Balance_TaskControlBlock,
+  .cb_size = sizeof(Start_Ball_Balance_TaskControlBlock),
+  .stack_mem = &Start_Ball_Balance_TaskBuffer[0],
+  .stack_size = sizeof(Start_Ball_Balance_TaskBuffer),
+  .priority = (osPriority_t) osPriorityNormal,
+};
 
 /* Private function prototypes -----------------------------------------------*/
 /* USER CODE BEGIN FunctionPrototypes */
@@ -145,6 +157,7 @@ extern void Planner_Calculate_Task(void *argument);
 extern void Vofa_Control_Task(void *argument);
 extern void Car_Task(void *argument);
 extern void Alive_Detect_Task(void *argument);
+extern void Ball_Balance_Task(void *argument);
 
 void MX_FREERTOS_Init(void); /* (MISRA C 2004 rule 8.1) */
 
@@ -195,6 +208,9 @@ void MX_FREERTOS_Init(void) {
 
   /* creation of Start_Alive_Detect_Task */
   Start_Alive_Detect_TaskHandle = osThreadNew(Alive_Detect_Task, NULL, &Start_Alive_Detect_Task_attributes);
+
+  /* creation of Start_Ball_Balance_Task */
+  Start_Ball_Balance_TaskHandle = osThreadNew(Ball_Balance_Task, NULL, &Start_Ball_Balance_Task_attributes);
 
   /* USER CODE BEGIN RTOS_THREADS */
   /* add threads, ... */

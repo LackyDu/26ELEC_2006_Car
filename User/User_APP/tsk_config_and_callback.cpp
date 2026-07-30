@@ -126,14 +126,14 @@ void Vofa_Transmit_Task(void* argument)
 {
     while (1)
     {
-        tempFloat[0] = Car.Ave_Acc;
-        tempFloat[1] = Ball_Balance.PID_Pos.Target;
+        tempFloat[0] = Car.Ave_Speed;
+        tempFloat[1] = (Car.Motor_L.Get_Now_Distance() + Car.Motor_R.Get_Now_Distance()) / 2.0f;
         tempFloat[2] = Ball_Balance.PID_Speed.Get_Out();
         tempFloat[3] = Ball_Balance.PID_Pos.Get_Out();
-        tempFloat[4] = raw_vision_pos;
-        tempFloat[5] = Ball_Balance.current_ball_pos;
-        tempFloat[6] = Ball_Balance.td_planner_pos.Get_Out_Vel();
-        tempFloat[7] = Ball_Balance.current_ball_vel;
+        tempFloat[4] = Ball_Balance.td_planner_pos.Get_Out_Vel();
+        tempFloat[5] = Ball_Balance.current_ball_vel;
+        tempFloat[6] = Vofa_Slider1;
+        tempFloat[7] = Ball_Balance.current_ball_pos;
 
         Vofa_Transmit(&huart1, 9);
 
@@ -162,6 +162,18 @@ void Car_Task(void* argument)
     while (1)
     {
         Car.TIM_Task_PeriodElapsedCallback();
+        vTaskDelayUntil(&xLastWakeTime, pdMS_TO_TICKS(5));
+    }
+}
+
+/**
+ * 平衡球 200Hz
+ */
+void Ball_Balance_Task(void* argument)
+{
+    TickType_t xLastWakeTime = xTaskGetTickCount();
+    while (1)
+    {
         Ball_Balance.TIM_Task_PeriodElapsedCallback();
         vTaskDelayUntil(&xLastWakeTime, pdMS_TO_TICKS(5));
     }

@@ -31,6 +31,10 @@ void Class_Car::Init()
     Motor_R.Init(&hfdcan1, Motor_DJI_ID_0x202, Motor_DJI_Control_Method_OMEGA);
     Motor_R.PID_Omega.Init(5.0f, 0.01f, 0.005f, 0.0f, 10.0f * PI, 10.0f * PI, 0.001f, 0.01);
 
+    // 缓启停
+    td_planner.Init(100.0f,0.01);
+
+    // 寻迹
     IR_Line_Tracking.Init();
     PID_Turn.Init(2.5f, 0.0f, 0.01f, 0.0f, 0.0f, 300.0f);
 }
@@ -43,8 +47,12 @@ void Class_Car::Init()
  */
 void Class_Car::Set_Target_Speed(float Ave_Target_Speed, float Dif_Target_Speed)
 {
-    float Left_Target_Speed = Ave_Target_Speed + (Dif_Target_Speed / 2.0f);
-    float Right_Target_Speed = Ave_Target_Speed - (Dif_Target_Speed / 2.0f);
+    // 提取出平滑后的车速
+    td_planner.Set_Target(Ave_Target_Speed);
+    float Smooth_Ave_Speed = td_planner.Get_Out_Pos();
+
+    float Left_Target_Speed = Smooth_Ave_Speed + (Dif_Target_Speed / 2.0f);
+    float Right_Target_Speed = Smooth_Ave_Speed - (Dif_Target_Speed / 2.0f);
 
     Motor_L.Set_Target_Speed(Left_Target_Speed);
     Motor_R.Set_Target_Speed(-Right_Target_Speed);
@@ -81,6 +89,7 @@ void Class_Car::TIM_5ms_PeriodElapsedCallback()
     Get_Actual_Speed();
     Get_Actual_Acc();
     IR_Line_Tracking.TIM_5ms_PeriodElapsedCallback();
+    td_planner.TIM_TD_PeriodElapsedCallback(0.005f);
 }
 
 void Class_Car::TIM_1ms_PeriodElapsedCallback()
