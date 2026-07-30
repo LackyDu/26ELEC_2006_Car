@@ -8,22 +8,12 @@ void Class_Ball_Balance::TIM_Task_PeriodElapsedCallback()
         // 设置目标位置
         PID_Pos.Set_Target(target_ball_pos);
 
-        // 调用快速慢速模式
+        // 调用平衡模式
         Set_PID_Mode(START_MODE);
         vTaskDelay(500);
-        Set_PID_Mode(FAST_MODE);
+        Set_PID_Mode(BALANCE_MODE);
 
         last_target_ball_pos = target_ball_pos;
-    }
-
-    static uint16_t slow_tick;
-    if (Math_Abs(target_ball_pos - current_ball_pos) < 50.0f)
-    {
-        slow_tick++;
-        if (slow_tick * 0.005f > 0.8f)
-        {
-            Set_PID_Mode(SLOW_MODE);
-        }
     }
 }
 
@@ -51,19 +41,13 @@ void Class_Ball_Balance::Set_PID_Mode(PID_Mode PID_Mode)
     case START_MODE:
         {
             PID_Speed.Init(-0.003f, 0.0f, -0.0001f, 0.0f, 0.0f, 0.4f, 0.005f, 5.0f);
-            PID_Pos.Init(1.8f, 0.0f, 0.01f, 0.0f, 100.0f, 100.0f, 0.005f, 0.0f);
+            PID_Pos.Init(2.0f, 0.0f, 0.03f, 0.0f, 100.0f, 100.0f, 0.005f, 0.0f);
             break;
         }
-    case FAST_MODE:
-        {
-            PID_Speed.Init(-0.003f, 0.0f, -0.0001f, 0.0f, 0.0f, 0.3f, 0.005f, 5.0f);
-            PID_Pos.Init(1.0f, 0.0f, 0.005f, 0.0f, 100.0f, 100.0f, 0.005f, 0.0f);
-            break;
-        }
-    case SLOW_MODE:
+    case BALANCE_MODE:
         {
             PID_Speed.Init(-0.003f, 0.0f, -0.0001f, 0.0f, 0.0f, 0.2f, 0.005f, 5.0f);
-            PID_Pos.Init(1.2f, 0.05f, 0.01f, 0.0f, 30.0f, 120.0f, 0.005f, 0.0f);
+            PID_Pos.Init(1.2f, 0.2f, 0.03f, 0.0f, 50.0f, 120.0f, 0.005f, 0.0f);
             break;
         }
     }
@@ -91,7 +75,7 @@ void Class_Ball_Balance::Camera_Value_Calculate()
     // TD速度低通滤波
     static float last_vision_vel = -100.0f;
     float raw_vision_vel = td_planner_pos.Get_Out_Vel();
-    const float alpha = 0.1f;
+    const float alpha = 0.3f;
     current_ball_vel = alpha * raw_vision_vel + (1.0f - alpha) * last_vision_vel;
     last_vision_vel = current_ball_vel;
 }

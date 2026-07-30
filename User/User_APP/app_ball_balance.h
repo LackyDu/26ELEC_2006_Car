@@ -8,8 +8,7 @@
 enum PID_Mode
 {
     START_MODE,
-    FAST_MODE,
-    SLOW_MODE,
+    BALANCE_MODE,
 };
 
 class Class_Ball_Balance
