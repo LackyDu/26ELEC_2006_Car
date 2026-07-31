@@ -6,17 +6,9 @@
 #include "drv_buzzer.h"
 #include "dvc_IR_Line_Tracking.h"
 #include "alg_TD.h"
+#include "app_menu.h"
 
-// .C file:
-extern "C" {
-// 使用 C 语言链接方式
-#include "UART_DMA_h7.h"
-#include "vofa.h"
-#include "vofa_setting.h"
-#include "stdio.h"
-#include "stdint.h"
-#include "arm_math.h"
-}
+extern TASK_MODE Task_Mode;
 
 /**
  * @brief 控制对象
@@ -33,19 +25,18 @@ public:
     Class_TD td_planner;
     float Left_Speed, Right_Speed;
     float Ave_Speed, Dif_Speed;
-    float Ave_Acc;
+    float Ave_Distance;
 
     // 寻迹
     Class_IR_Line_Tracking IR_Line_Tracking;
     Class_PID PID_Turn;
 
     void TIM_Task_PeriodElapsedCallback();
-    void Track_Line_Task();
+    void Track_Line_Task(float Target_Speed);
 
     void Init();
     void Set_Target_Speed(float Ave_Target_Speed, float Dif_Target_Speed);
     void Get_Actual_Speed();
-    void Get_Actual_Acc();
     void TIM_1ms_PeriodElapsedCallback();
     void TIM_5ms_PeriodElapsedCallback();
 };

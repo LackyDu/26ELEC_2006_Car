@@ -1,25 +1,69 @@
 #include "app_car.h"
 
+uint8_t flag_move;
+
+//========================================================================
+//=========================== 以下是小车任务相关 ============================
+//========================================================================
 void Class_Car::TIM_Task_PeriodElapsedCallback()
 {
-    if (VofaData[17])
+    if (flag_move)
     {
-        Track_Line_Task();
+        switch (Task_Mode)
+        {
+        case TASK_2:
+            {
+                Track_Line_Task(35.0f);
+                if ((Motor_L.Get_Now_Distance() - Motor_R.Get_Now_Distance()) / 2.0f > 561.0f)
+                {
+                    flag_move = 0;
+                }
+                break;
+            }
+        case TASK_3:
+            {
+                Set_Target_Speed(0.0f, 0.0f);
+                break;
+            }
+        case TASK_4:
+        case TASK_5:
+        case TASK_6:
+            {
+                Track_Line_Task(25.0f);
+                if ((Motor_L.Get_Now_Distance() - Motor_R.Get_Now_Distance()) / 2.0f > 563.0f)
+                {
+                    flag_move = 0;
+                }
+                break;
+            }
+        }
     }
     else
     {
-        Set_Target_Speed(0.0f, 0.0f);
+        Motor_L.Set_Angle_Zero();
+        Motor_R.Set_Angle_Zero();
+        if (Task_Mode == TASK_3)
+        {
+            Set_Target_Speed(0.0f, 0.0f);
+        }
+        else
+        {
+            Track_Line_Task(0.0f);
+        }
     }
 }
 
-void Class_Car::Track_Line_Task()
+/**
+ * @brief 寻迹任务
+ */
+void Class_Car::Track_Line_Task(float Target_Speed)
 {
-    PID_Turn.Set_Target(0.0f);
-    PID_Turn.Set_Now(IR_Line_Tracking.Get_LineOffset());
-    PID_Turn.TIM_Calculate_PeriodElapsedCallback();
-    Set_Target_Speed(35.0f, PID_Turn.Get_Out());
+    Set_Target_Speed(Target_Speed, PID_Turn.Get_Out());
 }
 
+//========================================================================
+//=========================== 以下是小车控制相关 ============================
+//========================================================================
 /**
  * @brief 控制交互端初始化
  */
@@ -32,7 +76,7 @@ void Class_Car::Init()
     Motor_R.PID_Omega.Init(5.0f, 0.01f, 0.005f, 0.0f, 10.0f * PI, 10.0f * PI, 0.001f, 0.01);
 
     // 缓启停
-    td_planner.Init(100.0f,0.01);
+    td_planner.Init(60.0f, 0.01);
 
     // 寻迹
     IR_Line_Tracking.Init();
@@ -71,25 +115,21 @@ void Class_Car::Get_Actual_Speed()
     Dif_Speed = Left_Speed - Right_Speed;
 }
 
-
-/**
- * @brief 计算当前加速度
- *
- */
-void Class_Car::Get_Actual_Acc()
-{
-    static float Last_Speed;
-
-    Ave_Acc = (Ave_Speed - Last_Speed) / 0.005f;
-    Last_Speed = Ave_Speed;
-}
-
 void Class_Car::TIM_5ms_PeriodElapsedCallback()
 {
+    // 计算实际速度、距离
     Get_Actual_Speed();
-    Get_Actual_Acc();
+
+    // 寻迹计算
     IR_Line_Tracking.TIM_5ms_PeriodElapsedCallback();
+
+    // 缓启停
     td_planner.TIM_TD_PeriodElapsedCallback(0.005f);
+
+    // 寻迹计算
+    PID_Turn.Set_Target(0.0f);
+    PID_Turn.Set_Now(IR_Line_Tracking.Get_LineOffset());
+    PID_Turn.TIM_Calculate_PeriodElapsedCallback();
 }
 
 void Class_Car::TIM_1ms_PeriodElapsedCallback()

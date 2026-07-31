@@ -14,6 +14,7 @@
 #include "drv_fdcan_h7.h"
 #include "app_car.h"
 #include "app_ball_balance.h"
+#include "app_menu.h"
 
 // .C file:
 extern "C" {
@@ -37,8 +38,9 @@ volatile bool ring_flag = 0;
 
 Class_Car Car;
 Class_Ball_Balance Ball_Balance;
-float raw_vision_pos;
-uint8_t flag_vision_receive;
+
+uint16_t time_second;
+extern float balance_ball_err;
 
 /**
  * @brief FDCAN1 回调函数
@@ -88,6 +90,24 @@ void Device_FDCAN2_Callback(Struct_FDCAN_Rx_Buffer* FDCAN_RxMessage)
 }
 
 /**
+ * @brief TIM5任务回调函数,每1ms进入一次
+ *
+ */
+void Task1ms_TIM5_Callback()
+{
+    static int alive_mod1000 = 0;
+    alive_mod1000++;
+    if (alive_mod1000 == 1000)
+    {
+        alive_mod1000 = 0;
+        if (flag_move)
+        {
+            time_second++;
+        }
+    }
+}
+
+/**
  * @brief 初始化任务
  */
 void Task_Init()
@@ -105,6 +125,9 @@ void Task_Init()
     UART_DMA_Receive_init(&huart1, buffer_receive_1, buffer_receive_length_1); //配置串口1接收VOFA+
     UART_DMA_Receive_init(&huart7, buffer_receive_7, buffer_receive_length_7);
     UART_DMA_Receive_init(&huart10, buffer_receive_10, buffer_receive_length_10);
+
+    // 定时器初始化
+    TIM_Init(&htim5, Task1ms_TIM5_Callback);
 
     // 使能调度时钟
     HAL_TIM_Base_Start_IT(&htim5);
@@ -131,13 +154,21 @@ void Vofa_Transmit_Task(void* argument)
 {
     while (1)
     {
-        tempFloat[0] = Car.td_planner.Get_Out_Acc();
-        tempFloat[1] = (Car.Motor_L.Get_Now_Distance() + Car.Motor_R.Get_Now_Distance()) / 2.0f;
-        tempFloat[2] = Ball_Balance.PID_Speed.Get_Out();
+        // tempFloat[0] = Car.IR_Line_Tracking.Digital[0] + Car.IR_Line_Tracking.Digital[1] + Car.IR_Line_Tracking.Digital[2] + Car.IR_Line_Tracking.Digital[3] +
+        //             Car.IR_Line_Tracking.Digital[4] + Car.IR_Line_Tracking.Digital[5] + Car.IR_Line_Tracking.Digital[6] + Car.IR_Line_Tracking.Digital[7];
+        // tempFloat[1] = Car.IR_Line_Tracking.Digital[1];
+        // tempFloat[2] = Car.IR_Line_Tracking.Digital[2];
+        // tempFloat[3] = Car.IR_Line_Tracking.Digital[3];
+        // tempFloat[4] = Car.IR_Line_Tracking.Digital[4];
+        // tempFloat[5] = Car.IR_Line_Tracking.Digital[5];
+        // tempFloat[6] = Car.IR_Line_Tracking.Digital[6];
+        // tempFloat[7] = Car.IR_Line_Tracking.Digital[7];
+        tempFloat[1] = (Car.Motor_L.Get_Now_Distance() - Car.Motor_R.Get_Now_Distance()) / 2.0f;
+        tempFloat[2] = Car.Motor_L.Get_Now_Distance();
         tempFloat[3] = Ball_Balance.PID_Pos.Get_Out();
         tempFloat[4] = Ball_Balance.td_planner_pos.Get_Out_Vel();
         tempFloat[5] = Ball_Balance.current_ball_vel;
-        tempFloat[6] = Vofa_Slider1;
+        tempFloat[6] = flag_move;
         tempFloat[7] = Ball_Balance.current_ball_pos;
 
         Vofa_Transmit(&huart1, 9);
@@ -251,8 +282,8 @@ void Menu_Task(void* argument)
 {
     while (1)
     {
-        LCD_ShowString(120, 72,(uint8_t *)"Time:00", BRRED, BLACK, 24, 0);
-
+        balance_ball_err = Ball_Balance.target_ball_pos - Ball_Balance.current_ball_pos;
+        TIM_Menu_PeriodElapsedCallback();
         vTaskDelay(100);
     }
 }

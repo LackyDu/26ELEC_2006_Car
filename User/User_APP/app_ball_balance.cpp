@@ -1,8 +1,11 @@
 #include "app_ball_balance.h"
-#include "vofa.h"
 
+//========================================================================
+//========================== 以下是平衡球任务相关 ===========================
+//========================================================================
 void Class_Ball_Balance::TIM_Task_PeriodElapsedCallback()
 {
+    // 动态更新目标
     if (Math_Abs(target_ball_pos - last_target_ball_pos) > 5.0f)
     {
         // 设置目标位置
@@ -15,8 +18,26 @@ void Class_Ball_Balance::TIM_Task_PeriodElapsedCallback()
 
         last_target_ball_pos = target_ball_pos;
     }
+
+
+    // 任务
+    if (Task_Mode == TASK_3)
+    {
+        if (flag_move)
+        {
+            PID_Pos.Set_Target(200.0f);
+            vTaskDelay(1200);
+            PID_Pos.Set_Target(500.0f);
+            vTaskDelay(3200);
+
+            flag_move = 0;
+        }
+    }
 }
 
+//========================================================================
+//========================== 以下是平衡球控制相关 ===========================
+//========================================================================
 void Class_Ball_Balance::Init()
 {
     motor_dm.Init(&hfdcan2, 0x11, 0x01, Motor_DM_Control_Method_NORMAL_MIT, 12.5f, 10.0f, 5.0f, 10.261194f);
@@ -35,7 +56,6 @@ void Class_Ball_Balance::Init()
 
 void Class_Ball_Balance::Set_PID_Mode(PID_Mode PID_Mode)
 {
-    tempFloat[8] = PID_Mode;
     switch (PID_Mode)
     {
     case START_MODE:

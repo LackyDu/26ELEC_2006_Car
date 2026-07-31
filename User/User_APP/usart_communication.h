@@ -7,10 +7,6 @@
 #include "UART_DMA_h7.h"
 #include "string.h"
 
-// 声明
-extern float raw_vision_pos;
-extern uint8_t flag_vision_receive;
-
 // 接收视觉帧头帧尾
 #define VISION_RX_HEADER 0xAA
 #define VISION_RX_TAIL   0xBB

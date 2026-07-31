@@ -7,6 +7,8 @@
 #include "usart_communication.h"
 
 extern Class_Car Car;
+extern float raw_vision_pos;
+extern uint8_t flag_vision_receive;
 
 enum PID_Mode
 {
