@@ -4,7 +4,7 @@
 TASK_MODE Task_Mode = TASK_3;
 static TASK_MODE last_task_mode = (TASK_MODE)-1;
 static uint8_t last_flag_move = 0xFF;
-float balance_ball_err;
+float balance_ball_target, balance_ball_current;
 
 void Key_Updata_State()
 {
@@ -113,8 +113,8 @@ void Menu_Update_Dynamic_Data()
     LCD_ShowIntNum(16, 130, time_second, 3, WHITE, BLACK, 32);
 
     // 小球实时视觉像素位置
-    LCD_ShowIntNum(110, 130, (uint16_t)0, 3, CYAN, BLACK, 32);
-    LCD_ShowIntNum(200, 130, (uint16_t)Vofa_Slider1, 3, YELLOW, BLACK, 32);
+    LCD_ShowIntNum(110, 130, (uint16_t)balance_ball_current, 3, CYAN, BLACK, 32);
+    LCD_ShowIntNum(200, 130, (uint16_t)balance_ball_target, 3, YELLOW, BLACK, 32);
 
     // 运行状态大模块指示 (READY / RUNNING)
     if (flag_move != last_flag_move)
@@ -133,7 +133,7 @@ void Menu_Update_Dynamic_Data()
     }
 
     // 补充实时误差监控
-    if (Math_Abs(balance_ball_err) > 20.0f)
+    if (Math_Abs(balance_ball_target - balance_ball_current) > 20.0f)
     {
         LCD_ShowString(210, 194, (uint8_t*)"ERR > ", BRRED, BLACK, 16, 0);
     }

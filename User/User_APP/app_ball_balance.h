@@ -24,7 +24,7 @@ public:
     Class_PID PID_Speed;
     Class_PID PID_Pos;
     float current_ball_pos, current_ball_vel;
-    float target_ball_pos, last_target_ball_pos;
+    float target_ball_pos = 315.0f, last_target_ball_pos;
 
     void TIM_Task_PeriodElapsedCallback();
 

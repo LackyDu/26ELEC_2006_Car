@@ -40,7 +40,7 @@ Class_Car Car;
 Class_Ball_Balance Ball_Balance;
 
 uint16_t time_second;
-extern float balance_ball_err;
+extern float balance_ball_target,balance_ball_current;;
 
 /**
  * @brief FDCAN1 回调函数
@@ -165,11 +165,12 @@ void Vofa_Transmit_Task(void* argument)
         // tempFloat[7] = Car.IR_Line_Tracking.Digital[7];
         tempFloat[1] = (Car.Motor_L.Get_Now_Distance() - Car.Motor_R.Get_Now_Distance()) / 2.0f;
         tempFloat[2] = Car.Motor_L.Get_Now_Distance();
-        tempFloat[3] = Ball_Balance.PID_Pos.Get_Out();
+        tempFloat[3] = Ball_Balance.PID_Speed.Get_Out();
         tempFloat[4] = Ball_Balance.td_planner_pos.Get_Out_Vel();
         tempFloat[5] = Ball_Balance.current_ball_vel;
-        tempFloat[6] = flag_move;
+        tempFloat[6] = Ball_Balance.target_ball_pos;
         tempFloat[7] = Ball_Balance.current_ball_pos;
+        tempFloat[8] = raw_vision_pos;
 
         Vofa_Transmit(&huart1, 9);
 
@@ -282,7 +283,8 @@ void Menu_Task(void* argument)
 {
     while (1)
     {
-        balance_ball_err = Ball_Balance.target_ball_pos - Ball_Balance.current_ball_pos;
+        balance_ball_target = Ball_Balance.target_ball_pos ;
+        balance_ball_current = Ball_Balance.current_ball_pos;
         TIM_Menu_PeriodElapsedCallback();
         vTaskDelay(100);
     }

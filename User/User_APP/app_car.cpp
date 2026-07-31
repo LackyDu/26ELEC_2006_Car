@@ -73,7 +73,7 @@ void Class_Car::Init()
     Motor_L.PID_Omega.Init(5.0f, 0.0f, 0.0f, 0.0f, 10.0f * PI, 10.0f * PI, 0.001f, 0.01f);
 
     Motor_R.Init(&hfdcan1, Motor_DJI_ID_0x202, Motor_DJI_Control_Method_OMEGA);
-    Motor_R.PID_Omega.Init(5.0f, 0.01f, 0.005f, 0.0f, 10.0f * PI, 10.0f * PI, 0.001f, 0.01);
+    Motor_R.PID_Omega.Init(5.0f, 0.0f, 0.0f, 0.0f, 10.0f * PI, 10.0f * PI, 0.001f, 0.01);
 
     // 缓启停
     td_planner.Init(60.0f, 0.01);

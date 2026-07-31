@@ -13,7 +13,7 @@ void Class_Ball_Balance::TIM_Task_PeriodElapsedCallback()
 
         // 调用平衡模式
         Set_PID_Mode(START_MODE);
-        vTaskDelay(500);
+        vTaskDelay(300);
         Set_PID_Mode(BALANCE_MODE);
 
         last_target_ball_pos = target_ball_pos;
@@ -25,10 +25,13 @@ void Class_Ball_Balance::TIM_Task_PeriodElapsedCallback()
     {
         if (flag_move)
         {
-            PID_Pos.Set_Target(200.0f);
-            vTaskDelay(1200);
-            PID_Pos.Set_Target(500.0f);
-            vTaskDelay(3200);
+            PID_Pos.Set_Target(236.0f);
+            Set_PID_Mode(START_MODE);
+            vTaskDelay(300);
+            Set_PID_Mode(BALANCE_MODE);
+            vTaskDelay(800);
+            PID_Pos.Set_Target(390.0f);
+            vTaskDelay(3500);
 
             flag_move = 0;
         }
@@ -61,7 +64,7 @@ void Class_Ball_Balance::Set_PID_Mode(PID_Mode PID_Mode)
     case START_MODE:
         {
             PID_Speed.Init(-0.003f, 0.0f, -0.0001f, 0.0f, 0.0f, 0.4f, 0.005f, 5.0f);
-            PID_Pos.Init(3.0f, 0.0f, 0.03f, 0.0f, 100.0f, 100.0f, 0.005f, 0.0f);
+            PID_Pos.Init(5.0f, 0.0f, 0.1f, 0.0f, 100.0f, 100.0f, 0.005f, 0.0f);
             break;
         }
     case BALANCE_MODE:
