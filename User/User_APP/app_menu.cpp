@@ -5,16 +5,19 @@ TASK_MODE Task_Mode = TASK_3;
 static TASK_MODE last_task_mode = (TASK_MODE)-1;
 static uint8_t last_flag_move = 0xFF;
 float balance_ball_target, balance_ball_current;
+uint8_t flag_update = 0;
 
 void Key_Updata_State()
 {
     static uint8_t last_key_state_last;
     static uint8_t last_key_state_next;
     static uint8_t last_key_state_confirm;
+    static uint8_t last_key_state_update;
 
     uint8_t key_state_last = VofaData[15];
     uint8_t key_state_next = VofaData[16];
     uint8_t key_state_confirm = VofaData[17];
+    uint8_t key_state_update = VofaData[18];
 
     // 按键切换任务模式
     if (!last_key_state_next && key_state_next)
@@ -40,10 +43,15 @@ void Key_Updata_State()
             flag_move = !flag_move;
         }
     }
+    if (!last_key_state_update && key_state_update)
+    {
+        flag_update = 1;
+    }
 
     last_key_state_next = key_state_next;
     last_key_state_last = key_state_last;
     last_key_state_confirm = key_state_confirm;
+    last_key_state_update = key_state_update;
 }
 
 /**

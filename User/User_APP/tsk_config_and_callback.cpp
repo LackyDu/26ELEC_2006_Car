@@ -40,7 +40,8 @@ Class_Car Car;
 Class_Ball_Balance Ball_Balance;
 
 uint16_t time_second;
-extern float balance_ball_target,balance_ball_current;;
+extern float balance_ball_target, balance_ball_current;
+extern uint8_t flag_update;
 
 /**
  * @brief FDCAN1 回调函数
@@ -185,7 +186,7 @@ void Vofa_Control_Task(void* argument)
 {
     while (1)
     {
-        Ball_Balance.target_ball_pos = Vofa_Slider1;
+        // Ball_Balance.target_ball_pos = Vofa_Slider1;
         vTaskDelay(100);
     }
 }
@@ -283,9 +284,14 @@ void Menu_Task(void* argument)
 {
     while (1)
     {
-        balance_ball_target = Ball_Balance.target_ball_pos ;
+        balance_ball_target = Ball_Balance.target_ball_pos;
         balance_ball_current = Ball_Balance.current_ball_pos;
         TIM_Menu_PeriodElapsedCallback();
+        if (flag_update)
+        {
+            flag_update = 0;
+            Ball_Balance.PID_Pos.Set_Target(Ball_Balance.current_ball_pos);
+        }
         vTaskDelay(100);
     }
 }
