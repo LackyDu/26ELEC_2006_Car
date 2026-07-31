@@ -144,6 +144,18 @@ const osThreadAttr_t Start_Ball_Balance_Task_attributes = {
   .stack_size = sizeof(Start_Ball_Balance_TaskBuffer),
   .priority = (osPriority_t) osPriorityNormal,
 };
+/* Definitions for Start_Menu_Task */
+osThreadId_t Start_Menu_TaskHandle;
+uint32_t Start_Menu_TaskBuffer[ 1024 ];
+osStaticThreadDef_t Start_Menu_TaskControlBlock;
+const osThreadAttr_t Start_Menu_Task_attributes = {
+  .name = "Start_Menu_Task",
+  .cb_mem = &Start_Menu_TaskControlBlock,
+  .cb_size = sizeof(Start_Menu_TaskControlBlock),
+  .stack_mem = &Start_Menu_TaskBuffer[0],
+  .stack_size = sizeof(Start_Menu_TaskBuffer),
+  .priority = (osPriority_t) osPriorityLow,
+};
 
 /* Private function prototypes -----------------------------------------------*/
 /* USER CODE BEGIN FunctionPrototypes */
@@ -158,6 +170,7 @@ extern void Vofa_Control_Task(void *argument);
 extern void Car_Task(void *argument);
 extern void Alive_Detect_Task(void *argument);
 extern void Ball_Balance_Task(void *argument);
+extern void Menu_Task(void *argument);
 
 void MX_FREERTOS_Init(void); /* (MISRA C 2004 rule 8.1) */
 
@@ -211,6 +224,9 @@ void MX_FREERTOS_Init(void) {
 
   /* creation of Start_Ball_Balance_Task */
   Start_Ball_Balance_TaskHandle = osThreadNew(Ball_Balance_Task, NULL, &Start_Ball_Balance_Task_attributes);
+
+  /* creation of Start_Menu_Task */
+  Start_Menu_TaskHandle = osThreadNew(Menu_Task, NULL, &Start_Menu_Task_attributes);
 
   /* USER CODE BEGIN RTOS_THREADS */
   /* add threads, ... */

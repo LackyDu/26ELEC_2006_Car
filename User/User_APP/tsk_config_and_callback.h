@@ -37,6 +37,7 @@ extern "C" {
     void Car_Task(void* argument);
     void Ball_Balance_Task(void* argument);
     void Alive_Detect_Task(void* argument);
+    void Menu_Task(void* argument);
     /*________________任务函数_______________*/
 
 #ifdef __cplusplus

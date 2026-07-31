@@ -24,6 +24,7 @@ extern "C" {
 #include "stdint.h"
 #include "cmsis_os.h"
 #include "usart_communication.h"
+#include "dvc_lcd.h"
 }
 
 /* Includes end ------------------------------------------------------------------*/
@@ -110,6 +111,10 @@ void Task_Init()
 
     // PWM初始化
     HAL_TIM_PWM_Start(&htim12, TIM_CHANNEL_2);
+
+    // LCD初始化
+    LCD_Init();
+    LCD_Fill(0, 0,LCD_W, LCD_H,BLACK);
 
     // 机器人战车!初始化
     Car.Init();
@@ -239,6 +244,16 @@ void Alive_Detect_Task(void* argument)
         // 红外寻迹
         IR_Alive_PeriodElapsedCallback();
         vTaskDelayUntil(&xLastWakeTime, pdMS_TO_TICKS(20));
+    }
+}
+
+void Menu_Task(void* argument)
+{
+    while (1)
+    {
+        LCD_ShowString(120, 72,(uint8_t *)"Time:00", BRRED, BLACK, 24, 0);
+
+        vTaskDelay(100);
     }
 }
 
