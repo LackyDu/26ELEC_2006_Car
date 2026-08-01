@@ -1,5 +1,4 @@
 #include "app_ball_balance.h"
-#include "vofa.h"
 
 //========================================================================
 //========================== 以下是平衡球任务相关 ===========================
@@ -14,7 +13,7 @@ void Class_Ball_Balance::TIM_Task_PeriodElapsedCallback()
 
         // 调用平衡模式
         Set_PID_Mode(START_MODE);
-        vTaskDelay(300);
+        vTaskDelay(200);
         Set_PID_Mode(BALANCE_MODE);
 
         last_target_ball_pos = target_ball_pos;
@@ -26,14 +25,14 @@ void Class_Ball_Balance::TIM_Task_PeriodElapsedCallback()
     {
         if (flag_move)
         {
-            PID_Pos.Set_Target(236.0f);
-            target_ball_pos = 236.0f;
+            PID_Pos.Set_Target(248.0f);
+            target_ball_pos = last_target_ball_pos = 248.0f;
             Set_PID_Mode(START_MODE);
-            vTaskDelay(300);
+            vTaskDelay(200);
             Set_PID_Mode(BALANCE_MODE);
-            vTaskDelay(1000);
+            vTaskDelay(1200);
             PID_Pos.Set_Target(390.0f);
-            target_ball_pos = 390.0f;
+            target_ball_pos = last_target_ball_pos = 390.0f;
             vTaskDelay(3500);
 
             flag_move = 0;
@@ -66,14 +65,14 @@ void Class_Ball_Balance::Set_PID_Mode(PID_Mode PID_Mode)
     {
     case START_MODE:
         {
-            PID_Speed.Init(-0.003f, 0.0f, -0.0001f, 0.0f, 0.0f, 0.2f, 0.005f, 5.0f);
-            PID_Pos.Init(1.5f, 0.0f, 0.007f, 0.0f, 100.0f, 100.0f, 0.005f, 0.0f);
+            PID_Speed.Init(-0.003f, 0.0f, -0.0001f, 0.0f, 0.0f, 0.4f, 0.005f, 5.0f);
+            PID_Pos.Init(4.0f, 0.0f, 0.1f, 0.0f, 100.0f, 100.0f, 0.005f, 0.0f);
             break;
         }
     case BALANCE_MODE:
         {
             PID_Speed.Init(-0.003f, 0.0f, -0.0001f, 0.0f, 0.0f, 0.2f, 0.005f, 5.0f);
-            PID_Pos.Init(1.5f, 0.2f, 0.1f, 0.0f, 30.0f, 120.0f, 0.005f, 0.0f);
+            PID_Pos.Init(1.4f, 0.4f, 0.08f, 0.0f, 50.0f, 120.0f, 0.005f, 0.0f);
             break;
         }
     }
@@ -128,32 +127,7 @@ void Class_Ball_Balance::TIM_5ms_PeriodElapsedCallback()
 
     // 底盘加速度补偿
     float chassis_acc = Car.td_planner.Get_Out_Vel();
-
-    // 静摩擦前馈补偿
-    float friction_ff_angle = 0.0f;
-    float pos_err = target_ball_pos - current_ball_pos;
-    float abs_err = fabsf(pos_err);
-
-    const float DEAD_ZONE = 2.0f; // 死区
-    const float TAPER_ZONE = 40.0f; // 衰减边界
-    const float STOP_VEL = 20.0f;
-    const float K_STATIC_FF = 0.1f;
-
-    // 死区之外 + 速度变慢
-    if (abs_err > DEAD_ZONE && fabsf(current_ball_vel) < STOP_VEL)
-    {
-        float direction = (pos_err > 0.0f) ? -1.0f : 1.0f;
-
-        float scaling = 1.0f;
-        if (abs_err < TAPER_ZONE)
-        {
-            scaling = (abs_err - DEAD_ZONE) / (TAPER_ZONE - DEAD_ZONE);
-        }
-        friction_ff_angle = direction * K_STATIC_FF * scaling;
-    }
-
-    // PID + 加速度前馈 + 静摩擦前馈
-    motor_dm.Set_Control_Angle(PID_Speed.Get_Out() + 0.007f * chassis_acc + friction_ff_angle);
+    motor_dm.Set_Control_Angle(PID_Speed.Get_Out() + 0.007f * chassis_acc);
 }
 
 void Class_Ball_Balance::TIM_1ms_PeriodElapsedCallback()
