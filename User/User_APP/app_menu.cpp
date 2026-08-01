@@ -14,10 +14,10 @@ void Key_Updata_State()
     static uint8_t last_key_state_confirm;
     static uint8_t last_key_state_update;
 
-    uint8_t key_state_last = VofaData[15];
-    uint8_t key_state_next = VofaData[16];
-    uint8_t key_state_confirm = VofaData[17];
-    uint8_t key_state_update = VofaData[18];
+    uint8_t key_state_last = !HAL_GPIO_ReadPin(GPIOC,GPIO_PIN_11);
+    uint8_t key_state_next = !HAL_GPIO_ReadPin(GPIOC,GPIO_PIN_12);
+    uint8_t key_state_confirm = !HAL_GPIO_ReadPin(GPIOC,GPIO_PIN_10);
+    uint8_t key_state_update = !HAL_GPIO_ReadPin(GPIOE,GPIO_PIN_14);
 
     // 按键切换任务模式
     if (!last_key_state_next && key_state_next)

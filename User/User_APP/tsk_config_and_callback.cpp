@@ -168,10 +168,10 @@ void Vofa_Transmit_Task(void* argument)
         tempFloat[2] = Car.Motor_L.Get_Now_Distance();
         tempFloat[3] = Ball_Balance.PID_Speed.Get_Out();
         tempFloat[4] = Ball_Balance.td_planner_pos.Get_Out_Vel();
-        tempFloat[5] = Ball_Balance.current_ball_vel;
-        tempFloat[6] = Ball_Balance.target_ball_pos;
-        tempFloat[7] = Ball_Balance.current_ball_pos;
-        tempFloat[8] = raw_vision_pos;
+        tempFloat[5] = HAL_GPIO_ReadPin(GPIOC,GPIO_PIN_10);
+        tempFloat[6] = HAL_GPIO_ReadPin(GPIOC,GPIO_PIN_11);
+        tempFloat[7] = HAL_GPIO_ReadPin(GPIOC,GPIO_PIN_12);
+        tempFloat[8] = HAL_GPIO_ReadPin(GPIOE,GPIO_PIN_14);
 
         Vofa_Transmit(&huart1, 9);
 

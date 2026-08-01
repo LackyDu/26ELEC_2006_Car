@@ -14,7 +14,7 @@ void Class_Car::TIM_Task_PeriodElapsedCallback()
         case TASK_2:
             {
                 Track_Line_Task(35.0f);
-                if ((Motor_L.Get_Now_Distance() - Motor_R.Get_Now_Distance()) / 2.0f > 561.0f)
+                if ((Motor_L.Get_Now_Distance() - Motor_R.Get_Now_Distance()) / 2.0f > 563.0f)
                 {
                     flag_move = 0;
                 }
@@ -30,7 +30,7 @@ void Class_Car::TIM_Task_PeriodElapsedCallback()
         case TASK_6:
             {
                 Track_Line_Task(25.0f);
-                if ((Motor_L.Get_Now_Distance() - Motor_R.Get_Now_Distance()) / 2.0f > 563.0f)
+                if ((Motor_L.Get_Now_Distance() - Motor_R.Get_Now_Distance()) / 2.0f > 570.0f)
                 {
                     flag_move = 0;
                 }
